@@ -157,6 +157,7 @@ Everything on screen comes from `scenarios/robot_red_card.py`:
 | The team's lines | `participant_beats()` |
 | The agent's own sentences and Q&A answers | `SCRIPTED_REPLIES` |
 | Cast names | `PARTICIPANTS` (also update `participant_beats()`) |
+| The robot's name ("Edinburgh" by default) | The `ROBOT_NAME` config var, no code change: `heroku config:set ROBOT_NAME="Astro" -a cc-slack-code-channel` (this restarts the bot). Match it to the name on the EDI robot's Account in Salesforce |
 
 After editing:
 

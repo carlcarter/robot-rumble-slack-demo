@@ -1,4 +1,4 @@
-"""Scenario: Robot Rumble red card — the Edinburgh robot stops too late (carlcarter/robot-rumble-pi-public).
+"""Scenario: Robot Rumble red card — the robot (ROBOT_NAME, default Edinburgh) stops too late (carlcarter/robot-rumble-pi-public).
 
 The Robot Rumble story, for a banking / exec audience: Agentforce handles the
 routine, people own the critical. The robot hits a red card and halts — but only
@@ -39,7 +39,12 @@ them with figures from a real practice run (Data 360 has the telemetry).
 """
 from __future__ import annotations
 
+import os
+
 # --- Identity / context-bar facts --------------------------------------------
+# The robot in this story, as the audience knows it: set ROBOT_NAME on Heroku to
+# match the name on the EDI robot's Account in Salesforce (e.g. "Astro").
+ROBOT_NAME = os.getenv("ROBOT_NAME", "").strip() or "Edinburgh"
 SLUG = "robot_red_card"
 REPO = "carlcarter/robot-rumble-pi-public"
 REPO_URL = "https://github.com/carlcarter/robot-rumble-pi-public"
@@ -63,7 +68,7 @@ ARTIFACTS = {"diff"}
 # --- The replay numbers: ONE source for the reports, dashboard and recap -------
 REPLAY = {
     "laps": 120,                 # practice laps replayed
-    "source": "Edinburgh practice laps, 20 Oct, from Data 360 telemetry",
+    "source": f"{ROBOT_NAME} practice laps, 20 Oct, from Data 360 telemetry",
     "stop_cm_before": 9,         # cm past the red card's edge, original code
     "stop_cm_draft": 2,          # first pass (halt on first read)
     "stop_cm_after": 3,          # patched (crawl, then confirmed halt)
@@ -305,7 +310,7 @@ def dashboard_blocks() -> list[dict]:
         for (label, before, after, delta) in _dashboard_rows()
     )
     return [
-        {"type": "header", "text": {"type": "plain_text", "text": "Edinburgh red card: before → after"}},
+        {"type": "header", "text": {"type": "plain_text", "text": f"{ROBOT_NAME} red card: before → after"}},
         {"type": "divider"},
         {"type": "section", "text": {"type": "mrkdwn", "text": rows}},
         {"type": "context", "elements": [
@@ -321,7 +326,7 @@ def recap_canvas() -> str:
     r = REPLAY
     return "\n\n".join([
         "## 1 · What happened",
-        f"The Edinburgh robot hit a red card and halted *{r['stop_cm_before']} cm* past it. It needed 3 red "
+        f"{ROBOT_NAME} hit a red card and halted *{r['stop_cm_before']} cm* past it. It needed 3 red "
         "readings in a row before stopping, and at racing speed that's a hand-width of travel. The Pit Crew "
         "agent diagnosed it and, by design, left the red card to people.",
 
@@ -425,7 +430,7 @@ SCRIPTED_REPLIES = {
 # --- Thinking-pulse lines -------------------------------------------------------
 _THINKING = {
     "open": "Reading the red-card thread and the debounce in line_follower.py…",
-    "check": f"Replaying {REPLAY['laps']} Edinburgh practice laps against the change…",
+    "check": f"Replaying {REPLAY['laps']} {ROBOT_NAME} practice laps against the change…",
     "patch": "Keeping the confirm, adding a crawl on the first red read, updating the tests…",
     "metrics": "Pulling stop distance and false-stop counts from the replay…",
     "recap": "Writing up the red card: what happened, who did what, what shipped…",
@@ -465,7 +470,7 @@ def participant_beats() -> list[dict]:
          "text": ("Halting on a single red read? Under the stand lights that tape seam goes pinkish "
                   "for a frame. Not approving it blind. Replay yesterday's laps first.")},
         {"name": "Morgan Ellis", "phase": "on_artifacts",
-         "text": f"Replay's loaded: {r['laps']} Edinburgh laps from yesterday. Say the word."},
+         "text": f"Replay's loaded: {r['laps']} {ROBOT_NAME} laps from yesterday. Say the word."},
         {"name": "Callum Reid", "phase": "on_check_fail",
          "text": (f"So we'd swap a late stop for {r['false_stops_draft']} false red alerts. Each one opens a "
                   "critical Case and pulls someone to the stand. Not shipping that.")},
