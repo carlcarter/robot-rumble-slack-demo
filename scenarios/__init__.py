@@ -62,7 +62,7 @@ from types import ModuleType
 _KNOWN = {
     "website_redesign", "billing_webhook", "freeform",
     "checkout_incident", "flaky_test", "sql_migration",
-    "robot_red_card",
+    "robot_red_card", "se_renewal_export",
 }
 _DEFAULT = "website_redesign"
 
@@ -95,6 +95,11 @@ def load_scenario(slug: str | None) -> ModuleType:
 # that didn't match a canned story falls through to `freeform` (build from
 # scratch) — the intent gate (is_coding_task) already decided it's a build task.
 _ROUTE_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
+    # DemoJam Premiere: the Excel export Carl promised Hobbs & Shaw. FIRST, so
+    # "export" never routes to a generic build story.
+    ("se_renewal_export", (
+        "excel export", "export carl promised", "hobbs", "the export carl",
+    )),
     # Robot Rumble red card: matched FIRST — a red-card thread can easily say
     # "incident", which would otherwise route to checkout_incident.
     ("robot_red_card", (

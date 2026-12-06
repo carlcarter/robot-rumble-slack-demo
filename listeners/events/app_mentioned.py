@@ -27,7 +27,7 @@ from scenarios import route_scenario
 
 # Stories that run IN the presenter's own channel when triggered there (stage
 # mode), rather than spawning a new code channel.
-STAGE_SCENARIOS = frozenset({"robot_red_card"})
+STAGE_SCENARIOS = frozenset({"robot_red_card", "se_renewal_export"})
 from listeners.events.slack_tag import run_tag_session, run_tag_followup
 from agent import tagsession
 from scenarios import is_seeded

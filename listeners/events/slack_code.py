@@ -911,6 +911,7 @@ def recognize_code_action(text: str) -> str | None:
         "flake", "flaky", "stability", "stable",      # flaky_test
         "migration safety", "migration-safety", "safe to ship", "lock", "will it lock",  # sql_migration
         "replay", "track-replay",                     # robot_red_card
+        "security scan", "scan it", "run the scan",   # se_renewal_export
     )):
         return "check"
     return None

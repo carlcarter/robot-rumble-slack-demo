@@ -137,15 +137,24 @@ _SCRIPTED_FALLBACK = (
 )
 
 
-def scripted_reply(text: str) -> str:
+def scripted_reply(text: str, channel_id: str | None = None) -> str:
     """The canned reply for a live-agent prompt in scripted-only mode.
+
+    The story is the one the channel is running (set when its trigger was posted),
+    so two stories can run in two channels on one bot. With no channel, or a
+    channel with no story yet, it's SCRIPTED_SCENARIO, else the red card.
 
     The opening turn (the session start prompt carries "The task:") gets the
     scenario's "open" reply. Anything else is matched against the scenario's
     ordered (keywords, reply) pairs, first hit wins, else the neutral fallback."""
     from scenarios import load_scenario  # local: agent must not import scenarios at module load
+    from agent import slackcode  # local, as above
 
-    slug = os.environ.get("SCRIPTED_SCENARIO") or "robot_red_card"
+    slug = (
+        (slackcode.get_channel_scenario(channel_id) if channel_id else None)
+        or os.environ.get("SCRIPTED_SCENARIO")
+        or "robot_red_card"
+    )
     replies = getattr(load_scenario(slug), "SCRIPTED_REPLIES", {}) or {}
     if "The task:" in text and replies.get("open"):
         return replies["open"]
@@ -185,7 +194,7 @@ async def run_agent(
         A tuple of (response_text, new_session_id).
     """
     if scripted_only():
-        return scripted_reply(text), None
+        return scripted_reply(text, deps.channel_id if deps else None), None
     if deps:
         agent_deps_var.set(deps)
 
@@ -306,7 +315,7 @@ async def run_agent_offloop(
     on the main loop from the returned text, not from this thread.
     """
     if scripted_only():
-        return scripted_reply(text), None
+        return scripted_reply(text, deps.channel_id if deps else None), None
 
     def _worker() -> tuple[str, str | None]:
         return asyncio.run(

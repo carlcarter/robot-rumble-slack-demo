@@ -187,3 +187,39 @@ heroku config:set -a cc-slack-code-channel \
 The two tokens are secrets: copy them from `tokens.json` or the app's settings at api.slack.com, never into chat. Changing a config var restarts the worker automatically.
 
 **Live mode** (the agent writing its own replies through your Claude Code login) isn't used for the event. It runs only on your Mac with `SCRIPTED_ONLY=` blank in `.env`, and still needs locking down before it's demo-safe. See SETUP.md.
+
+---
+
+## DemoJam Premiere (17 Dec): the show poster and the export story
+
+Two additions for "2 Fast 2 Fixable: The Renewal". Neither changes the red-card story.
+
+**1. The show poster** (`show_poster.py`, Procfile `web`). Salesforce posts the DemoJam Pit Crew's exact lines into Slack through this bot, so the whole room sees them. It's a small authenticated `POST /show/post`.
+
+One-off setup:
+
+```bash
+# a long random token; Salesforce sends it as a bearer token
+heroku config:set -a cc-slack-code-channel SHOW_POST_TOKEN="$(openssl rand -hex 32)"
+# optional: only allow the show's channel(s)
+heroku config:set -a cc-slack-code-channel SHOW_POST_CHANNELS=C0XXXXXXX
+heroku ps:scale web=1 worker=1 -a cc-slack-code-channel
+```
+
+Then in Salesforce, Setup → Named Credentials → External Credentials → **Robot Rumble Show Poster** → principal **ShowPoster**: add an authentication parameter named `Token` with the same value. Give the users who run the show access to that principal (a permission set's External Credential Principal Access). Check the Named Credential's URL is the app's web URL (`heroku apps:info -a cc-slack-code-channel`).
+
+Turn it on per show: `Robot_Show__mdt` → **Poster** = `Heroku`. If the web dyno dies on the night, set it to `Salesforce` (the native Slack action posts instead). No deploy either way.
+
+Check it: `curl -s https://<app>/health` returns `{"ok": true}`. A post without the token gets 401.
+
+**2. The export story** (`scenarios/se_renewal_export.py`). The red sign's Slack Code story. In the show's channel (or the sign 3 thread):
+
+| Step | Post |
+|---|---|
+| Start | `@Claude AI build the Excel export Carl promised Hobbs & Shaw` |
+| Scan (fails) | `@Claude AI run the security scan` |
+| Patch (passes) | `@Claude AI patch it` |
+| Numbers (optional) | `@Claude AI show me the numbers` |
+| Recap (optional) | `@Claude AI write the postmortem` |
+
+The trigger picks the story per channel, so the red card keeps working in any other channel. The scan numbers are real: Salesforce Code Analyzer (PMD and Graph Engine) on both versions of the Apex, 4 Dec. The first pass has 4 findings at High or above, the patch has none. "47 other customers" is the story's number.
