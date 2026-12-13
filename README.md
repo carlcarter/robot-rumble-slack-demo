@@ -1,25 +1,33 @@
 # Slack Code Demo Generator
 
-> **Robot Rumble fork.** This copy (branch `robot-rumble`) adds the **red-card
-> story**: when a robot's critical fault needs a code change, a team (robotics
-> engineer, safety lead, telemetry analyst) and the coding agent review and fix
-> the robot's `line_follower.py` together in Slack, with a failed replay,
-> a patch and a sign-off. It runs **fully scripted on Heroku** (no Claude login),
-> in any channel the bot is invited to.
+> **Robot Rumble fork.** This copy (branch `robot-rumble`) adds two stories.
+> The **red card** ([scenarios/robot_red_card.py](scenarios/robot_red_card.py)):
+> when a robot's critical fault needs a code change, a team (robotics engineer,
+> safety lead, telemetry analyst) and the coding agent review and fix the
+> robot's `line_follower.py` together in Slack, with a failed replay, a patch
+> and a sign-off. The **export**
+> ([scenarios/se_renewal_export.py](scenarios/se_renewal_export.py)): sign 3 of
+> the DemoJam Premiere on Thu 17 Dec 2026, where the agent builds the Excel
+> export Carl promised Hobbs & Shaw, a security scan fails, and the patch is
+> signed off. Both run **fully scripted on Heroku** (app
+> `cc-slack-code-channel`, no Claude login), in any channel the bot is invited to.
 >
-> - **Event day:** [docs/robot-rumble/RUNBOOK.md](docs/robot-rumble/RUNBOOK.md) — morning start-up, the five messages to post, shutdown, troubleshooting
-> - **Setup / rebuild:** [docs/robot-rumble/SETUP.md](docs/robot-rumble/SETUP.md)
-> - **The story:** [scenarios/robot_red_card.py](scenarios/robot_red_card.py)
+> - **Event day and the Premiere:** [docs/robot-rumble/RUNBOOK.md](docs/robot-rumble/RUNBOOK.md) — start-up, what to post, shutdown, rollback, troubleshooting
+> - **Setup, rebuild and config vars:** [docs/robot-rumble/SETUP.md](docs/robot-rumble/SETUP.md)
 >
 > What the fork changes in the generator: up to 4 scripted people, with review
 > beats after the check, patch and recap (`on_check_fail`, `on_check_pass`,
-> `on_patch`, `on_recap`); **stage mode**, where a trigger runs the story in the
-> channel it was posted in and re-triggering resets it; **`SCRIPTED_ONLY=1`**,
-> which replaces every model call with a pre-written reply; and filtering so the
-> bot ignores other agents (e.g. Pit Crew) and messages addressed to them.
-> `run.sh` runs `app.py` directly with the app in `tokens.json`. A `Procfile`
-> and `.python-version` support Heroku. The rest of this README is the upstream
-> generator's.
+> `on_patch`, `on_recap`); **stage mode**, where a top-level trigger runs the
+> story in the channel it was posted in and re-triggering resets it;
+> **`SCRIPTED_ONLY=1`**, which replaces every model call with a pre-written reply
+> from the channel's own story; `ROBOT_NAME` for the robot's name; and filtering
+> so the bot ignores other agents (e.g. Pit Crew) and messages addressed to them.
+> `show_poster.py` is an optional web endpoint for Salesforce to post show lines
+> as the bot (off while the Heroku app is internal-only). `run.sh` runs `app.py`
+> directly with the app in `tokens.json`. The `Procfile` (`worker`, `web`) and
+> `.python-version` support Heroku. **Never run the bot locally while the Heroku
+> worker is up:** two copies with the same tokens split the messages. The rest
+> of this README is the upstream generator's.
 
 A demo-building tool for Slack SEs. It generates convincing, fully-scripted
 **Slack Code** demos you run in *your own* demo org, tailored to *your*

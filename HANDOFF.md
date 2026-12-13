@@ -1,5 +1,7 @@
 # Handoff — the demo lifecycle
 
+> **Robot Rumble fork:** this is the upstream generator's lifecycle. For this branch, use [docs/robot-rumble/RUNBOOK.md](docs/robot-rumble/RUNBOOK.md). The bot runs on Heroku, so don't `./run.sh` while the Heroku worker is up.
+
 How a Slack SE takes this from a fresh clone to a live, customized demo and back.
 Read [README.md](README.md) for what the tool is and [SETUP.md](SETUP.md) for the
 one-time install detail.

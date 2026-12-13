@@ -1,5 +1,7 @@
 # Setup — one-time per SE / per demo org
 
+> **Robot Rumble fork:** for this branch's scripted bot on Heroku, use [docs/robot-rumble/SETUP.md](docs/robot-rumble/SETUP.md) instead. It needs no Slack CLI and no Claude login.
+
 This is the one-time setup to get the Slack Code Demo Generator running in
 **your** demo org. Do it once; after that, you build and run demos with the
 `/build-slack-demo` skill (see [HANDOFF.md](HANDOFF.md)).
